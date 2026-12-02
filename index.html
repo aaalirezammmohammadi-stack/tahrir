@@ -13,6 +13,7 @@
 <noscript><link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css"></noscript>
 
 <link rel="preload" href="products.txt" as="fetch" crossorigin>
+<link rel="preload" href="bestkala.txt" as="fetch" crossorigin>
 
 <!-- کیت توسعه برنامک ایتا -->
 <script src="https://developer.eitaa.com/eitaa-web-app.js" defer></script>
@@ -874,6 +875,7 @@ function normalize(t){
 /* این اسکریپت انتهای body قرار دارد، پس در این نقطه HTML صفحه کامل پارس شده؛
    دیگر منتظر رویداد window.onload (که تا دانلود کامل فونت و اسکریپت ایتا صبر می‌کند) نمی‌مانیم. */
 initSliders();
+loadBest();
 setTimeout(loadProducts, 0);
 
 /* ============================================================
@@ -1074,6 +1076,73 @@ function tryOpenStartCode(final){
   }catch(e){}
 }
 
+/* ============================================================
+   صفحهٔ اول = کالاهای پرفروش (فایل bestkala.txt)
+   - هر خط فایل = یک کد کالا. قیمت و نام از products.txt می‌آید
+   - کدی که در products.txt نباشد (ناموجود) نمایش داده نمی‌شود
+   - BEST_FIXED کالای اول (به ترتیب فایل) ثابت‌اند؛ بقیه با هر بار باز شدن صفحه ترتیب تصادفی دارند
+   - اگر فایل خالی/ناموجود بود یا هیچ کدی پیدا نشد، لیست کامل قبلی نمایش داده می‌شود
+   ============================================================ */
+var BEST_URL = 'bestkala.txt';
+var BEST_KEY = 'bestKalaTxtV1';
+var BEST_FIXED = 0;           // تعداد کالاهای بالای لیست که ترتیبشان ثابت است (۰ = همه تصادفی)
+var bestCodes = [];
+var bestSettled = false;      // تا وقتی فایل پرفروش‌ها (یا نسخهٔ ذخیره‌شده‌اش) نرسیده، صفحه را رندر نمی‌کنیم تا لیست کامل لحظه‌ای نپرد
+var bestRand = {};            // کلید تصادفی هر کد؛ در طول یک بار باز بودن صفحه ثابت می‌ماند
+function cleanCode(c){ return toLatinDigits(c).replace(/["'\s\u200c\u200e\u200f\ufeff]/g, ''); }
+function parseBest(text){
+  var out = [], seen = {}, lines = String(text || '').split(/\r?\n/);
+  for(var i=0;i<lines.length;i++){
+    var c = cleanCode(lines[i].split('\t')[0]);
+    if(!c || c.indexOf('!!!') === 0 || seen[c]) continue;
+    seen[c] = 1; out.push(c);
+  }
+  return out;
+}
+function homeItems(){
+  if(!bestCodes.length) return allItems;
+  var byCode = {};
+  for(var i=0;i<allItems.length;i++){
+    var k = cleanCode(allItems[i].code);
+    if(!byCode[k]) byCode[k] = allItems[i];
+  }
+  var out = [];
+  for(var j=0;j<bestCodes.length;j++){ if(byCode[bestCodes[j]]) out.push(byCode[bestCodes[j]]); }
+  if(!out.length) return allItems;
+  var head = out.slice(0, BEST_FIXED), rest = out.slice(BEST_FIXED);
+  for(var r=0;r<rest.length;r++){
+    if(bestRand[rest[r].code] === undefined) bestRand[rest[r].code] = Math.random();
+  }
+  rest.sort(function(a, b){ return bestRand[a.code] - bestRand[b.code]; });
+  return head.concat(rest);
+}
+function renderHome(){
+  if(!bestSettled) return;
+  showItems(homeItems());
+}
+function loadBest(){
+  var cached = safeGetLS(BEST_KEY);
+  if(cached){ bestCodes = parseBest(cached); bestSettled = true; if(allItems.length) renderHomeIfEmptySearch(); }
+  fetch(BEST_URL, { cache: 'no-cache' })
+    .then(function(r){ if(!r.ok) throw new Error('bad status'); return r.text(); })
+    .then(function(t){
+      if(t === cached && bestSettled) return;     // همان نسخهٔ ذخیره‌شده است؛ رندر دوباره لازم نیست
+      safeSetLS(BEST_KEY, t);
+      bestCodes = parseBest(t);
+      bestSettled = true;
+      if(allItems.length) renderHomeIfEmptySearch();
+    })
+    .catch(function(){
+      if(bestSettled) return;
+      bestSettled = true;       // فایل نیامد: با نسخهٔ ذخیره‌شده (اگر بود) یا لیست کامل ادامه می‌دهیم
+      if(allItems.length) renderHomeIfEmptySearch();
+    });
+}
+function renderHomeIfEmptySearch(){
+  var inp = document.getElementById('myInput');
+  if(!inp || !normalize(inp.value).trim()) renderHome();
+}
+
 function loadProducts(){
   var PRODUCTS_URL = 'products.txt';
   var PRODUCTS_KEY = 'productsTxtV1';
@@ -1103,7 +1172,7 @@ var searchTimeout;
 function debouncedSearch(){
   var inp = document.getElementById("myInput");
   if(inp && inp.value.trim().toLowerCase() === CASHIER_WORD){
-    inp.value = ''; setCashier(!CASHIER); toggleClearBtn(); showItems(allItems); return;
+    inp.value = ''; setCashier(!CASHIER); toggleClearBtn(); renderHome(); return;
   }
   if(pendingQty != null) closeVoiceBar();   // کاربر خودش دوباره جستجو کرد: عدد گفته‌شده منتفی است
   toggleClearBtn();
@@ -1402,7 +1471,7 @@ function highlightName(n, words){
 function doSearch(){
   clearTimeout(searchTimeout); searchPending = false;
   var raw = document.getElementById("myInput").value;
-  if(!normalize(raw).trim()){ updateSortUI(); showItems(allItems); return; }
+  if(!normalize(raw).trim()){ updateSortUI(); renderHome(); return; }
   var q = prepText(raw);
   if(!q){ showItems([]); return; }
   var words = q.split(' ');
@@ -1484,7 +1553,7 @@ function processData(text){
   }
   if(cartUpdated) saveCart();
 
-  showItems(allItems);
+  renderHome();
   updateCartUI();
 }
 
