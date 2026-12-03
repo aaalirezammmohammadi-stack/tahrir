@@ -1080,15 +1080,13 @@ function tryOpenStartCode(final){
    صفحهٔ اول = کالاهای پرفروش (فایل bestkala.txt)
    - هر خط فایل = یک کد کالا. قیمت و نام از products.txt می‌آید
    - کدی که در products.txt نباشد (ناموجود) نمایش داده نمی‌شود
-   - BEST_FIXED کالای اول (به ترتیب فایل) ثابت‌اند؛ بقیه با هر بار باز شدن صفحه ترتیب تصادفی دارند
+   - ابتدا کالاهای این فایل (به ترتیب خطوط فایل) نمایش داده می‌شوند و بعد از آن بقیهٔ کالاها به ترتیب الفبای معمول
    - اگر فایل خالی/ناموجود بود یا هیچ کدی پیدا نشد، لیست کامل قبلی نمایش داده می‌شود
    ============================================================ */
 var BEST_URL = 'bestkala.txt';
 var BEST_KEY = 'bestKalaTxtV1';
-var BEST_FIXED = 0;           // تعداد کالاهای بالای لیست که ترتیبشان ثابت است (۰ = همه تصادفی)
 var bestCodes = [];
 var bestSettled = false;      // تا وقتی فایل پرفروش‌ها (یا نسخهٔ ذخیره‌شده‌اش) نرسیده، صفحه را رندر نمی‌کنیم تا لیست کامل لحظه‌ای نپرد
-var bestRand = {};            // کلید تصادفی هر کد؛ در طول یک بار باز بودن صفحه ثابت می‌ماند
 function cleanCode(c){ return toLatinDigits(c).replace(/["'\s\u200c\u200e\u200f\ufeff]/g, ''); }
 function parseBest(text){
   var out = [], seen = {}, lines = String(text || '').split(/\r?\n/);
@@ -1106,15 +1104,15 @@ function homeItems(){
     var k = cleanCode(allItems[i].code);
     if(!byCode[k]) byCode[k] = allItems[i];
   }
-  var out = [];
-  for(var j=0;j<bestCodes.length;j++){ if(byCode[bestCodes[j]]) out.push(byCode[bestCodes[j]]); }
-  if(!out.length) return allItems;
-  var head = out.slice(0, BEST_FIXED), rest = out.slice(BEST_FIXED);
-  for(var r=0;r<rest.length;r++){
-    if(bestRand[rest[r].code] === undefined) bestRand[rest[r].code] = Math.random();
+  var top = [], used = {};
+  for(var j=0;j<bestCodes.length;j++){
+    var it = byCode[bestCodes[j]];
+    if(it && !used[it.id]){ used[it.id] = 1; top.push(it); }
   }
-  rest.sort(function(a, b){ return bestRand[a.code] - bestRand[b.code]; });
-  return head.concat(rest);
+  if(!top.length) return allItems;
+  var rest = [];
+  for(var r=0;r<allItems.length;r++){ if(!used[allItems[r].id]) rest.push(allItems[r]); }
+  return top.concat(rest);   // اول کدهای فایل به ترتیب خودش، بعد بقیه به ترتیب الفبای قبلی
 }
 function renderHome(){
   if(!bestSettled) return;
@@ -1177,6 +1175,11 @@ function debouncedSearch(){
   if(pendingQty != null) closeVoiceBar();   // کاربر خودش دوباره جستجو کرد: عدد گفته‌شده منتفی است
   toggleClearBtn();
   clearTimeout(searchTimeout);
+  if(inp && !normalize(inp.value).trim()){   // سرچ کاملاً خالی شد: لیست صفحه اول همان لحظه، بدون تأخیر
+    searchPending = false;
+    doSearch();
+    return;
+  }
   searchPending = true;
   searchTimeout = setTimeout(doSearch, 300);
 }
