@@ -208,9 +208,9 @@ body.seller-mode .seller-bar{display:block}
 /* ---- نوار دعوت به کانال تلگرام (فقط حالت عادی؛ در نسخهٔ فروشنده نوار نارنجی نمایش داده می‌شود) ---- */
 .tg-bar{
   display:block; text-align:center; text-decoration:none; cursor:pointer;
-  font-size:clamp(7px, calc((100vw - 40px) / 38), 12px); font-weight:700; line-height:1.4;
+  font-size:clamp(7px, calc((100vw - 30px) / 33), 13px); font-weight:700; line-height:1.4;
   white-space:nowrap; overflow:hidden;
-  padding:3px 4px; border-radius:var(--r-sm);
+  padding:3px 2px; border-radius:var(--r-sm);
   background:#2AABEE; color:#fff;
 }
 .tg-bar:hover,.tg-bar:active{color:#fff; filter:brightness(.95)}
@@ -1128,7 +1128,7 @@ function renderHome(){
   var items = homeItems();
   if(homeTopCount > 0){
     var split = (homeTopCount < items.length) ? { at: homeTopCount, html: '<div class="home-sec">همهٔ کالاها</div>' } : null;
-    showItems(items, undefined, '<div class="home-sec is-new">✨ جدیدترین‌ها</div>', split);
+    showItems(items, undefined, '<div class="home-sec is-new">✨ پربازدیدترین‌ها</div>', split);
   }else{
     showItems(items);
   }
@@ -2149,13 +2149,14 @@ document.addEventListener('keydown', function(e){
 function fitTgBar(){
   var b = document.getElementById('tgBar');
   if(!b || b.offsetParent === null) return;
-  b.style.fontSize = '';
-  var fs = parseFloat(getComputedStyle(b).fontSize) || 12;
-  var guard = 0;
-  while(b.scrollWidth > b.clientWidth + 0.5 && fs > 6 && guard++ < 40){
-    fs -= 0.25; b.style.fontSize = fs + 'px';
+  /* از بزرگ‌ترین اندازهٔ مجاز شروع می‌کنیم و فقط تا جایی کوچک می‌کنیم که متن در یک خط جا شود */
+  var fs = 13, guard = 0;
+  b.style.fontSize = fs + 'px';
+  while(b.scrollWidth > b.clientWidth + 0.5 && fs > 6 && guard++ < 80){
+    fs -= 0.2; b.style.fontSize = fs.toFixed(1) + 'px';
   }
 }
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ fitTgBar(); });
 window.addEventListener('resize', fitTgBar);
 window.addEventListener('load', function(){ fitTgBar(); setTimeout(fitTgBar, 150); });
 setTimeout(fitTgBar, 80);
