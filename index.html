@@ -207,12 +207,21 @@ body.seller-mode .seller-bar{display:block}
 /* ---- نوار دعوت به کانال تلگرام (فقط حالت عادی؛ در نسخهٔ فروشنده نوار نارنجی نمایش داده می‌شود) ---- */
 .tg-bar{
   display:block; text-align:center; text-decoration:none; cursor:pointer;
-  font-size:12px; font-weight:800; line-height:1.4;
-  padding:3px 10px; border-radius:var(--r-sm);
+  font-size:clamp(7px, calc((100vw - 40px) / 38), 12px); font-weight:700; line-height:1.4;
+  white-space:nowrap; overflow:hidden;
+  padding:3px 4px; border-radius:var(--r-sm);
   background:#2AABEE; color:#fff;
 }
 .tg-bar:hover,.tg-bar:active{color:#fff; filter:brightness(.95)}
 body.seller-mode .tg-bar{display:none}
+
+/* ---- برچسب «پرفروش‌ترین‌ها» زیر نام کالا ---- */
+.item-best{
+  font-size:9.5px; font-weight:700; line-height:1.5; white-space:nowrap;
+  color:var(--danger); background:rgba(var(--danger-rgb),.12);
+  border:1px solid rgba(var(--danger-rgb),.35);
+  padding:0 6px; border-radius:6px;
+}
 
 /* ---- یادداشت ریز پایین لیست (یک خط) ---- */
 .list-note{
@@ -801,6 +810,7 @@ var CASHIER_WORD = 'kasa58x';   // برای تغییر کلمهٔ مخفی/پا�
 var CASHIER = (safeGetLS('plView') === '1');
 function applyCashierUI(){
   document.body.classList.toggle('seller-mode', CASHIER);
+  if(typeof fitTgBar === 'function') fitTgBar();
   if(typeof syncTopbarH === 'function') syncTopbarH();
 }
 function setCashier(on){
@@ -1107,6 +1117,18 @@ var BEST_URL = 'bestkala.txt';
 var BEST_KEY = 'bestKalaTxtV1';
 var bestCodes = [];
 var bestSettled = false;      // تا وقتی فایل پرفروش‌ها (یا نسخهٔ ذخیره‌شده‌اش) نرسیده، صفحه را رندر نمی‌کنیم تا لیست کامل لحظه‌ای نپرد
+var bestSet = {}, bestSetSrc = null;
+function isBestCode(code){
+  if(bestSetSrc !== bestCodes){
+    bestSet = {};
+    for(var i=0;i<bestCodes.length;i++) bestSet[bestCodes[i]] = 1;
+    bestSetSrc = bestCodes;
+  }
+  return !!bestSet[cleanCode(code)];
+}
+function bestTagHTML(it){
+  return isBestCode(it.code) ? '<span class="item-best">پرفروش‌ترین‌ها</span>' : '';
+}
 function cleanCode(c){ return toLatinDigits(c).replace(/["'\s\u200c\u200e\u200f\ufeff]/g, ''); }
 function parseBest(text){
   var out = [], seen = {}, lines = String(text || '').split(/\r?\n/);
@@ -1608,7 +1630,7 @@ function showItems(items, hl, note){
     html += '<div class="item' + (inQ ? ' in-cart' : '') + '" id="it-' + it.id + '" role="option" data-id="' + it.id + '" onclick="openOrderModalByIndex(' + it.id + ')">' +
               '<div class="item-main">' +
                 '<span class="item-name">' + highlightName(it.n, hl) + '</span>' +
-                '<div class="item-sub">' + qtyTagHTML(it) +
+                '<div class="item-sub">' + qtyTagHTML(it) + bestTagHTML(it) +
                   '<span class="item-incart"' + (inQ ? '' : ' hidden') + '>' + (inQ ? '\u2713 \u062f\u0631 \u0633\u0628\u062f: ' + inQ : '') + '</span>' +
                 '</div>' +
               '</div>' +
@@ -2150,6 +2172,19 @@ document.addEventListener('keydown', function(e){
 });
 
 /* ارتفاع نوار چسبان برای اسکرول درست آیتم انتخاب‌شده */
+function fitTgBar(){
+  var b = document.getElementById('tgBar');
+  if(!b || b.offsetParent === null) return;
+  b.style.fontSize = '';
+  var fs = parseFloat(getComputedStyle(b).fontSize) || 12;
+  var guard = 0;
+  while(b.scrollWidth > b.clientWidth + 0.5 && fs > 6 && guard++ < 40){
+    fs -= 0.25; b.style.fontSize = fs + 'px';
+  }
+}
+window.addEventListener('resize', fitTgBar);
+window.addEventListener('load', function(){ fitTgBar(); setTimeout(fitTgBar, 150); });
+setTimeout(fitTgBar, 80);
 function syncTopbarH(){
   var t = document.querySelector('.topbar');
   if(t) document.documentElement.style.setProperty('--topbar-h', (t.offsetHeight + 8) + 'px');
