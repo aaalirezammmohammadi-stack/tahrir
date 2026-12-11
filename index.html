@@ -203,6 +203,24 @@ input[type=number]{-moz-appearance:textfield}
   background:#f59e0b; color:#1a1200;
 }
 body.seller-mode .seller-bar{display:block}
+
+/* ---- نوار دعوت به کانال تلگرام (فقط حالت عادی؛ در نسخهٔ فروشنده نوار نارنجی نمایش داده می‌شود) ---- */
+.tg-bar{
+  display:block; text-align:center; text-decoration:none; cursor:pointer;
+  font-size:12px; font-weight:800; line-height:1.4;
+  padding:3px 10px; border-radius:var(--r-sm);
+  background:#2AABEE; color:#fff;
+}
+.tg-bar:hover,.tg-bar:active{color:#fff; filter:brightness(.95)}
+body.seller-mode .tg-bar{display:none}
+
+/* ---- یادداشت ریز پایین لیست (یک خط) ---- */
+.list-note{
+  text-align:center; color:var(--muted);
+  font-size:clamp(8px, 2.5vw, 11px); line-height:1.4;
+  white-space:nowrap; overflow:hidden;
+  padding:0 8px; margin:-10px 0 18px;
+}
 body.seller-mode .topbar{border-bottom:2px solid #f59e0b}
 
 /* ---- مرتب‌سازی قیمت (فقط هنگام جستجو) ---- */
@@ -409,6 +427,7 @@ body.seller-mode #micBtn{display:flex}
 <div class="topbar">
 
   <div class="seller-bar" id="sellerBar">نسخه مخصوص فروشنده</div>
+  <a class="tg-bar" id="tgBar" href="https://t.me/tahrir_ir" target="_blank" rel="noopener noreferrer">برای دسترسی سریع‌تر و پایدارتر به لیست قیمت، از کانال تلگرام ما استفاده کنید.</a>
 
   <div class="search-row">
     <div class="search" id="searchWrap">
@@ -450,6 +469,7 @@ body.seller-mode #micBtn{display:flex}
 <!-- ================= لیست ================= -->
 <div class="list" id="itemList" role="listbox" aria-label="فهرست کالاها"></div>
 <div class="status" id="status">در حال بارگذاری...</div>
+<div class="list-note">مبالغ نهایی با احتساب ضوابط فروش و مالیات بر ارزش افزوده در فاکتور لحاظ می‌شود.</div>
 
 <!-- ================= دکمه سبد ================= -->
 <button class="fab" id="cartFab" onclick="openCartModal()" aria-label="سبد سفارش" title="سبد سفارش (F2)">
@@ -1198,7 +1218,6 @@ var SYN_RULES = {
     'فسفری': ['هایلایتر'],
     'باتری': ['باطری'],
     'مارکر': ['ماژیک'],
-    'منگنه': ['دوخت'],
     'کلیربوک': ['کلربوک'],
     'اکریلیک': ['اکرولیک'],
     'اکرویلیک': ['اکرولیک']
@@ -1211,8 +1230,7 @@ var SYN_RULES = {
   phrases: [
     { from: ['ماژیک پرمننت', 'ماژیک پرمنت', 'ماژیک پرمانت'], to: 'ماژیک معمولی' },
     { from: ['مداد نوکی', 'مدادنوکی'], to: 'اتود' },
-    { from: ['کلیر بوک'], to: 'کلربوک' },
-    { from: ['چسب تفنگی'], to: 'دستگاه حرارتی' }
+    { from: ['کلیر بوک'], to: 'کلربوک' }
   ],
   /* یکی هستند: جدا یا سرهم فرقی ندارد و نتیجه‌ها با اولویت برابر می‌آیند */
   same: [
