@@ -128,16 +128,17 @@ input[type=number]{-moz-appearance:textfield}
 }
 .icon-btn:active{background:var(--border)}
 
-/* ردیف‌های تگ (اسلایدر بی‌نهایت) */
+/* ردیف‌های تگ (ثابت؛ فقط با کشیدن انگشت حرکت می‌کنند) */
 .chips{display:flex; flex-direction:column; gap:6px}
 .marquee{
   display:flex; overflow-x:auto; width:100%;
   user-select:none; scrollbar-width:none;
   -webkit-overflow-scrolling:touch;
-  will-change:scroll-position; transform:translateZ(0);
+  -webkit-mask-image:linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+          mask-image:linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
 }
 .marquee::-webkit-scrollbar{display:none}
-.marquee-content{display:flex; flex-shrink:0; gap:6px; padding-right:6px}
+.marquee-content{display:flex; flex-shrink:0; gap:6px; padding:0 14px}
 .chip{
   padding:5px 12px;
   border:1px solid var(--border); border-radius:var(--r-sm);
@@ -215,13 +216,14 @@ body.seller-mode .seller-bar{display:block}
 .tg-bar:hover,.tg-bar:active{color:#fff; filter:brightness(.95)}
 body.seller-mode .tg-bar{display:none}
 
-/* ---- برچسب «پرفروش‌ترین‌ها» زیر نام کالا ---- */
-.item-best{
-  font-size:9.5px; font-weight:700; line-height:1.5; white-space:nowrap;
-  color:var(--danger); background:rgba(var(--danger-rgb),.12);
-  border:1px solid rgba(var(--danger-rgb),.35);
-  padding:0 6px; border-radius:6px;
+/* ---- عنوان بخش‌ها در صفحهٔ اول ---- */
+.home-sec{
+  display:flex; align-items:center; gap:8px;
+  padding:4px 4px 0; font-size:12px; font-weight:700; color:var(--muted);
 }
+.home-sec::after{content:""; flex:1; height:1px; background:var(--border)}
+.home-sec.is-new{color:var(--accent)}
+.home-sec.is-new::after{background:rgba(var(--accent-rgb),.35)}
 
 /* ---- یادداشت ریز پایین لیست (یک خط) ---- */
 .list-note{
@@ -233,18 +235,28 @@ body.seller-mode .tg-bar{display:none}
 body.seller-mode .topbar{border-bottom:2px solid #f59e0b}
 
 /* ---- مرتب‌سازی قیمت (فقط هنگام جستجو) ---- */
-.sort-row{display:none; align-items:center; gap:6px}
-body.searching .sort-row{display:flex}
-.sort-label{font-size:var(--fs-sm); color:var(--muted); font-weight:600; flex:none}
-.sort-btn{
-  padding:4px 11px;
-  border:1px solid var(--border); border-radius:var(--r-sm);
-  background:var(--surface-2); color:var(--muted);
-  font-size:var(--fs-sm); font-weight:600; font-family:inherit;
-  white-space:nowrap; cursor:pointer;
-  transition:background-color .15s, color .15s, border-color .15s;
+/* ---- دکمهٔ آیکونی مرتب‌سازی (فقط هنگام جستجو؛ جای دکمهٔ تم را می‌گیرد) ---- */
+.search-row{position:relative}
+#sortBtn{display:none}
+body.searching #sortBtn{display:flex}
+body.searching #themeBtn{display:none}
+#sortBtn.active{background:var(--accent); color:var(--accent-contrast); border-color:var(--accent)}
+.sort-menu{
+  position:absolute; top:calc(100% + 6px); left:0; z-index:70;
+  min-width:176px; padding:4px;
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--r-md);
+  box-shadow:var(--shadow);
 }
-.sort-btn.active{background:var(--accent); color:var(--accent-contrast); border-color:var(--accent)}
+.sort-menu[hidden]{display:none}
+.sort-opt{
+  display:block; width:100%; text-align:right;
+  padding:9px 12px; border:none; border-radius:var(--r-sm);
+  background:transparent; color:var(--text);
+  font-size:var(--fs-sm); font-weight:600; font-family:inherit; cursor:pointer;
+}
+.sort-opt:active{background:var(--surface-2)}
+.sort-opt.active{background:rgba(var(--accent-rgb),.14); color:var(--accent)}
+.sort-opt.active::after{content:" \2713"}
 
 /* ---- برچسب‌های ریز زیر نام کالا ---- */
 .item-sub{display:flex; flex-wrap:wrap; align-items:center; gap:6px; line-height:1.3}
@@ -419,9 +431,6 @@ body.searching .sort-row{display:flex}
   background:var(--border); color:var(--muted); cursor:pointer; font-size:12px;
   display:flex; align-items:center; justify-content:center;
 }
-/* میکروفون فقط در حالت صندوق دیده می‌شود (برای همه‌کردن: این دو خط را حذف کنید) */
-#micBtn{display:none}
-body.seller-mode #micBtn{display:flex}
 .voice-hint{
   display:none; margin:0 0 14px; padding:8px 12px;
   border:1px solid #f59e0b; border-radius:var(--r-sm);
@@ -453,23 +462,24 @@ body.seller-mode #micBtn{display:flex}
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="22"/></svg>
     </button>
     <button class="icon-btn" id="themeBtn" onclick="cycleTheme()" aria-label="تغییر تم"></button>
+    <button class="icon-btn" id="sortBtn" onclick="toggleSortMenu(event)" aria-label="مرتب‌سازی" title="مرتب‌سازی" aria-haspopup="true" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 4L3.5 7.5M7 4l3.5 3.5"/><path d="M17 20V4M17 20l-3.5-3.5M17 20l3.5-3.5"/></svg>
+    </button>
+    <div class="sort-menu" id="sortMenu" role="menu" hidden>
+      <button type="button" class="sort-opt" data-mode="" role="menuitem" onclick="pickSort('')">مرتبط‌ترین (پیش‌فرض)</button>
+      <button type="button" class="sort-opt" data-mode="asc" role="menuitem" onclick="pickSort('asc')">ارزان به گران</button>
+      <button type="button" class="sort-opt" data-mode="desc" role="menuitem" onclick="pickSort('desc')">گران به ارزان</button>
+    </div>
   </div>
   <div class="voice-bar" id="voiceBar" role="status" aria-live="polite"><span id="voiceText"></span><button onclick="closeVoiceBar()" aria-label="بستن">✕</button></div>
 
-  <div class="sort-row" id="sortRow">
-    <span class="sort-label">مرتب‌سازی:</span>
-    <button class="sort-btn" id="sortAsc" onclick="setSort('asc')" aria-pressed="false">ارزان به گران</button>
-    <button class="sort-btn" id="sortDesc" onclick="setSort('desc')" aria-pressed="false">گران به ارزان</button>
-  </div>
 
   <div class="chips">
     <div class="marquee" id="marquee-cats">
       <div class="marquee-content" id="cat-content-1"></div>
-      <div class="marquee-content" id="cat-content-2"></div>
     </div>
     <div class="marquee" id="marquee-brands">
       <div class="marquee-content" id="brand-content-1"></div>
-      <div class="marquee-content" id="brand-content-2"></div>
     </div>
   </div>
 
@@ -935,68 +945,8 @@ function initSliders(){
   }
 
   document.getElementById('cat-content-1').innerHTML = createChipsHTML(categoriesList);
-  document.getElementById('cat-content-2').innerHTML = createChipsHTML(categoriesList);
   document.getElementById('brand-content-1').innerHTML = createChipsHTML(brandsList);
-  document.getElementById('brand-content-2').innerHTML = createChipsHTML(brandsList);
 
-  setupMarqueeTouchAndAuto('marquee-cats',  -0.3);
-  setupMarqueeTouchAndAuto('marquee-brands', 0.3);
-}
-
-/* اسکرول بی‌نهایت مبتنی بر Delta Time (عیناً مثل نسخه قبل) */
-function setupMarqueeTouchAndAuto(elementId, speed){
-  var el = document.getElementById(elementId);
-  if(!el) return;
-  el.dir = "ltr";
-
-  var isInteracting = false, timeoutId = null, exactScroll = 0, lastTimestamp = null;
-
-  setTimeout(function(){
-    var halfWidth = el.scrollWidth / 2;
-    exactScroll = (speed < 0) ? halfWidth : 0;
-    el.scrollLeft = exactScroll;
-
-    function checkWrap(){
-      halfWidth = el.scrollWidth / 2;
-      if(speed > 0){
-        if(exactScroll >= halfWidth) exactScroll -= halfWidth;
-        else if(exactScroll <= 0)    exactScroll += halfWidth;
-      }else{
-        if(exactScroll <= 0)         exactScroll += halfWidth;
-        else if(exactScroll >= halfWidth) exactScroll -= halfWidth;
-      }
-    }
-
-    function scrollLoop(timestamp){
-      if(!lastTimestamp) lastTimestamp = timestamp;
-      var deltaTime = timestamp - lastTimestamp;
-      lastTimestamp = timestamp;
-      if(deltaTime > 100) deltaTime = 16.66;
-
-      if(!isInteracting){
-        exactScroll += speed * (deltaTime / 16.66);
-        checkWrap();
-        el.scrollLeft = exactScroll;
-      }else{
-        exactScroll = el.scrollLeft;
-      }
-      requestAnimationFrame(scrollLoop);
-    }
-
-    el.addEventListener('scroll', function(){ if(isInteracting) checkWrap(); }, {passive:true});
-
-    function startInteract(){ isInteracting = true; clearTimeout(timeoutId); }
-    function endInteract(){
-      timeoutId = setTimeout(function(){ isInteracting = false; lastTimestamp = null; }, 1500);
-    }
-    el.addEventListener('touchstart', startInteract, {passive:true});
-    el.addEventListener('touchend',   endInteract,   {passive:true});
-    el.addEventListener('mousedown',  startInteract);
-    el.addEventListener('mouseup',    endInteract);
-    el.addEventListener('mouseleave', endInteract);
-
-    requestAnimationFrame(scrollLoop);
-  }, 150);
 }
 
 applyCashierUI();
@@ -1028,14 +978,40 @@ function toggleClearBtn(){
 var sortMode = '';   // '' = ترتیب پیش‌فرض | 'asc' = ارزان به گران | 'desc' = گران به ارزان
 function updateSortUI(){
   var has = !!document.getElementById("myInput").value.trim();
-  if(!has) sortMode = '';
+  if(!has){ sortMode = ''; closeSortMenu(); }
   var wasSearching = document.body.classList.contains('searching');
   document.body.classList.toggle('searching', has);
-  var a = document.getElementById('sortAsc'), d = document.getElementById('sortDesc');
-  if(a){ a.classList.toggle('active', sortMode === 'asc');  a.setAttribute('aria-pressed', sortMode === 'asc'); }
-  if(d){ d.classList.toggle('active', sortMode === 'desc'); d.setAttribute('aria-pressed', sortMode === 'desc'); }
+  var sb = document.getElementById('sortBtn');
+  if(sb) sb.classList.toggle('active', !!sortMode);
+  var opts = document.querySelectorAll('#sortMenu .sort-opt');
+  for(var k=0;k<opts.length;k++) opts[k].classList.toggle('active', opts[k].getAttribute('data-mode') === sortMode);
   if(wasSearching !== has) syncTopbarH();
 }
+function closeSortMenu(){
+  var m = document.getElementById('sortMenu'), b = document.getElementById('sortBtn');
+  if(m) m.hidden = true;
+  if(b) b.setAttribute('aria-expanded', 'false');
+}
+function toggleSortMenu(ev){
+  if(ev) ev.stopPropagation();
+  var m = document.getElementById('sortMenu'), b = document.getElementById('sortBtn');
+  if(!m) return;
+  var open = m.hidden;
+  m.hidden = !open;
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function pickSort(mode){
+  sortMode = mode;
+  closeSortMenu();
+  updateSortUI();
+  doSearch();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.addEventListener('click', function(e){
+  var m = document.getElementById('sortMenu');
+  if(m && !m.hidden && !m.contains(e.target)) closeSortMenu();
+});
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeSortMenu(); });
 function setSort(mode){
   sortMode = (sortMode === mode) ? '' : mode;
   updateSortUI();
@@ -1116,19 +1092,8 @@ function tryOpenStartCode(final){
 var BEST_URL = 'bestkala.txt';
 var BEST_KEY = 'bestKalaTxtV1';
 var bestCodes = [];
+var homeTopCount = 0;   // تعداد کالاهای «جدیدترین‌ها» که در صفحهٔ اول بالا آمده‌اند
 var bestSettled = false;      // تا وقتی فایل پرفروش‌ها (یا نسخهٔ ذخیره‌شده‌اش) نرسیده، صفحه را رندر نمی‌کنیم تا لیست کامل لحظه‌ای نپرد
-var bestSet = {}, bestSetSrc = null;
-function isBestCode(code){
-  if(bestSetSrc !== bestCodes){
-    bestSet = {};
-    for(var i=0;i<bestCodes.length;i++) bestSet[bestCodes[i]] = 1;
-    bestSetSrc = bestCodes;
-  }
-  return !!bestSet[cleanCode(code)];
-}
-function bestTagHTML(it){
-  return isBestCode(it.code) ? '<span class="item-best">پرفروش‌ترین‌ها</span>' : '';
-}
 function cleanCode(c){ return toLatinDigits(c).replace(/["'\s\u200c\u200e\u200f\ufeff]/g, ''); }
 function parseBest(text){
   var out = [], seen = {}, lines = String(text || '').split(/\r?\n/);
@@ -1140,6 +1105,7 @@ function parseBest(text){
   return out;
 }
 function homeItems(){
+  homeTopCount = 0;
   if(!bestCodes.length) return allItems;
   var byCode = {};
   for(var i=0;i<allItems.length;i++){
@@ -1154,11 +1120,18 @@ function homeItems(){
   if(!top.length) return allItems;
   var rest = [];
   for(var r=0;r<allItems.length;r++){ if(!used[allItems[r].id]) rest.push(allItems[r]); }
+  homeTopCount = top.length;
   return top.concat(rest);   // اول کدهای فایل به ترتیب خودش، بعد بقیه به ترتیب الفبای قبلی
 }
 function renderHome(){
   if(!bestSettled) return;
-  showItems(homeItems());
+  var items = homeItems();
+  if(homeTopCount > 0){
+    var split = (homeTopCount < items.length) ? { at: homeTopCount, html: '<div class="home-sec">همهٔ کالاها</div>' } : null;
+    showItems(items, undefined, '<div class="home-sec is-new">✨ جدیدترین‌ها</div>', split);
+  }else{
+    showItems(items);
+  }
 }
 function loadBest(){
   var cached = safeGetLS(BEST_KEY);
@@ -1608,7 +1581,7 @@ function escapeHTML(s){
   });
 }
 
-function showItems(items, hl, note){
+function showItems(items, hl, note, split){
   var listEl   = document.getElementById("itemList");
   var statusEl = document.getElementById("status");
 
@@ -1627,10 +1600,11 @@ function showItems(items, hl, note){
     var it  = items[i];
     var inQ = cartQty[it.code] || 0;
 
+    if(split && i === split.at) html += split.html;
     html += '<div class="item' + (inQ ? ' in-cart' : '') + '" id="it-' + it.id + '" role="option" data-id="' + it.id + '" onclick="openOrderModalByIndex(' + it.id + ')">' +
               '<div class="item-main">' +
                 '<span class="item-name">' + highlightName(it.n, hl) + '</span>' +
-                '<div class="item-sub">' + qtyTagHTML(it) + bestTagHTML(it) +
+                '<div class="item-sub">' + qtyTagHTML(it) +
                   '<span class="item-incart"' + (inQ ? '' : ' hidden') + '>' + (inQ ? '\u2713 \u062f\u0631 \u0633\u0628\u062f: ' + inQ : '') + '</span>' +
                 '</div>' +
               '</div>' +
@@ -2395,7 +2369,7 @@ function startVoice(){
 
   recog.onstart = function(){
     listening = true; mic.classList.add('listening'); haptic('light');
-    showVoiceMsg('🎙 در حال شنیدن... مثلاً «۵۰ تا خودکار کیان»', false);
+    showVoiceMsg('🎙 در حال شنیدن... اسم کالا را بگو', false);
   };
   recog.onresult = function(ev){
     var interim = '';
