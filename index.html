@@ -437,6 +437,126 @@ body.searching #themeBtn{display:none}
   background:rgba(245,158,11,.12); color:var(--text);
   font-size:12.5px; font-weight:600; line-height:1.7; text-align:center;
 }
+
+/* ============================================================
+   YALDA-THEME-START  (موقت — برای برگرداندن، فایل قبلی را جایگزین کنید)
+   رنگ‌ها با !important تعریف شده‌اند تا تمِ خودکار ایتا/تلگرام آن‌ها را نشکند
+   ============================================================ */
+html[data-theme="dark"]{
+  --bg:#1a050b !important; --surface:#2a0b15 !important; --surface-2:#3a1120 !important;
+  --text:#fdf2e3 !important; --muted:#c9a9a0 !important; --border:#5a1f30 !important;
+  --accent:#f3c65f !important; --accent-rgb:243,198,95 !important; --accent-contrast:#2c0810 !important;
+  --danger:#ff7088 !important; --danger-rgb:255,112,136 !important; --success:#4fd1a1 !important;
+  --overlay:rgba(18,2,6,.72) !important;
+  --shadow:0 2px 4px rgba(0,0,0,.35), 0 8px 22px rgba(0,0,0,.4) !important;
+}
+html[data-theme="light"]{
+  --bg:#fbf0e2 !important; --surface:#fffaf3 !important; --surface-2:#f7e7d3 !important;
+  --text:#3a1018 !important; --muted:#8a6a66 !important; --border:#ecd3b8 !important;
+  --accent:#a8153a !important; --accent-rgb:168,21,58 !important; --accent-contrast:#ffffff !important;
+  --danger:#d6293f !important; --danger-rgb:214,41,63 !important; --success:#12804a !important;
+  --overlay:rgba(40,6,14,.55) !important;
+  --shadow:0 1px 2px rgba(90,20,30,.08), 0 6px 16px rgba(90,20,30,.1) !important;
+}
+
+/* الگوی دانه‌های انار / ستاره پشت صفحه */
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background-image:
+    radial-gradient(circle, rgba(var(--accent-rgb),.16) 2px, transparent 2.5px),
+    radial-gradient(circle, rgba(var(--danger-rgb),.13) 3px, transparent 3.5px);
+  background-size:70px 70px, 110px 110px;
+  background-position:0 0, 35px 50px;
+}
+html[data-theme="dark"] body{background-image:radial-gradient(circle at top center, #3d0a18, var(--bg) 70%); background-attachment:fixed}
+html[data-theme="light"] body{background-image:radial-gradient(circle at top center, #fff6e8, var(--bg) 75%); background-attachment:fixed}
+
+/* نوار بالا: خط طلایی-اناری */
+.topbar{
+  border-bottom:3px solid transparent;
+  border-image:linear-gradient(90deg,#8c1d38,#f3c65f,#c2213f,#f3c65f,#8c1d38) 1;
+}
+body.seller-mode .topbar{border-image:none; border-bottom:2px solid #f59e0b}
+
+/* کالاها: لبهٔ اناری ظریف */
+.item{border-right:3px solid rgba(var(--danger-rgb),.55)}
+.item.in-cart{border-right-color:var(--success)}
+.chip{border-color:rgba(var(--accent-rgb),.35)}
+.fab{box-shadow:0 6px 22px rgba(var(--accent-rgb),.45)}
+
+/* نوار دعوت به فال (زیر نوار اعلان) */
+.yalda-bar{
+  display:block; width:100%; border:none; cursor:pointer;
+  text-align:center; font-weight:800; line-height:1.4;
+  font-size:clamp(9px, calc((100vw - 30px) / 30), 13px); white-space:nowrap; overflow:hidden;
+  padding:5px 6px; border-radius:var(--r-sm);
+  background:linear-gradient(90deg,#7a1230,#b3173f,#7a1230); color:#ffe299;
+  border:1px solid rgba(243,198,95,.55);
+}
+.yalda-bar:active{filter:brightness(.92)}
+body.seller-mode .yalda-bar{display:none}
+
+.yalda-foot{
+  text-align:center; color:var(--muted); font-size:12px; line-height:1.9;
+  padding:0 12px; margin:-2px 0 14px;
+}
+.yalda-foot b{color:var(--accent); font-weight:800}
+
+/* ---------- پنجرهٔ فال حافظ ---------- */
+#yaldaModal{align-items:center; padding:16px}
+#yaldaModal .sheet.ysheet{
+  position:relative; max-width:400px; max-height:92vh;
+  border:2px solid #f3c65f; border-radius:24px; color:#fdf8f0; text-align:center;
+  background:radial-gradient(circle at top center,#4a0d1d,#1a050b 85%);
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+  animation:pop .3s cubic-bezier(.16,1,.3,1);
+}
+.ysheet .y-body{padding:30px 22px 22px}
+.y-close{
+  position:absolute; top:10px; left:10px; z-index:2;
+  width:32px; height:32px; border:none; border-radius:50%;
+  background:rgba(255,255,255,.12); color:#fdf2e3; font-size:14px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+}
+.y-badge{
+  display:inline-block; padding:5px 14px; margin-bottom:14px; border-radius:50px;
+  background:rgba(243,198,95,.15); border:1px solid rgba(243,198,95,.4);
+  color:#ffe299; font-size:12.5px; font-weight:700;
+}
+.y-ico{font-size:3.2rem; line-height:1.3; display:inline-block; animation:yFloat 3s ease-in-out infinite}
+@keyframes yFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.y-title{font-size:1.65rem; font-weight:800; color:#f3c65f; line-height:1.5; margin:4px 0 8px; text-shadow:0 3px 12px rgba(0,0,0,.5)}
+.y-sub{font-size:14px; color:#ecd9cf; line-height:1.9; margin:0 0 18px}
+.y-btn{
+  display:flex; align-items:center; justify-content:center; width:100%;
+  height:48px; border-radius:50px; font-size:15px; font-weight:800; cursor:pointer;
+  border:1.5px solid transparent; margin-top:10px; transition:transform .12s;
+}
+.y-btn:active{transform:scale(.97)}
+.y-gold{background:linear-gradient(135deg,#f3c65f,#d99b26); color:#2c0810; box-shadow:0 8px 22px rgba(243,198,95,.3)}
+.y-ghost{background:transparent; color:#f3d9a0; border-color:rgba(243,198,95,.45)}
+.y-green{background:#144d38; color:#fff; border-color:rgba(243,198,95,.35)}
+
+.y-card{
+  background:rgba(255,250,240,.97); color:#2b1810; border-radius:20px;
+  padding:22px 16px 16px; border:2px solid #f3c65f; animation:yPop .45s cubic-bezier(.175,.885,.32,1.275);
+}
+@keyframes yPop{0%{opacity:0; transform:scale(.88) translateY(16px)}100%{opacity:1; transform:none}}
+.y-fhead{color:#8c1d38; font-size:13.5px; font-weight:800; margin-bottom:10px}
+.y-poem{
+  background:#fdf2e6; border-right:4px solid #8c1d38; border-left:4px solid #8c1d38;
+  border-radius:14px; padding:16px 12px; margin:10px 0 16px;
+  font-size:16.5px; font-weight:700; color:#3d121c; line-height:2.1;
+}
+.y-ititle{font-size:14px; font-weight:800; color:#144d38; margin-bottom:8px}
+.y-itext{
+  font-size:13.5px; color:#4a352d; line-height:1.95; text-align:justify; text-align-last:center;
+  background:rgba(20,77,56,.07); padding:13px; border-radius:14px; margin-bottom:6px;
+}
+.y-card .y-btn{height:44px; font-size:14px}
+.y-card .y-ghost{color:#8c1d38; border-color:#8c1d38}
+.y-hide{display:none !important}
+/* YALDA-THEME-END */
 </style>
 </head>
 <body>
@@ -445,7 +565,7 @@ body.searching #themeBtn{display:none}
 <div class="topbar">
 
   <div class="seller-bar" id="sellerBar">نسخه مخصوص فروشنده</div>
-  <a class="tg-bar" id="tgBar" href="https://t.me/tahrir_ir" target="_blank" rel="noopener noreferrer">مشاهده جدید ترین محصولات در کانال تلگرام</a>
+  <button type="button" class="yalda-bar" id="yaldaBar" onclick="yaldaOpen()">🍉 به مناسبت شب یلدا، فال حافظت رو بگیر 🔮</button>
 
   <div class="search-row">
     <div class="search" id="searchWrap">
@@ -489,6 +609,7 @@ body.searching #themeBtn{display:none}
 <div class="list" id="itemList" role="listbox" aria-label="فهرست کالاها"></div>
 <div class="status" id="status">در حال بارگذاری...</div>
 <div class="list-note">مبالغ نهایی با احتساب ضوابط فروش و مالیات بر ارزش افزوده در فاکتور لحاظ می‌شود.</div>
+<div class="yalda-foot">🍉 شب یلدا بر شما مبارک <b>|</b> پخش عمده لوازم‌التحریر محمدی</div>
 
 <!-- ================= دکمه سبد ================= -->
 <button class="fab" id="cartFab" onclick="openCartModal()" aria-label="سبد سفارش" title="سبد سفارش (F2)">
@@ -603,6 +724,36 @@ body.searching #themeBtn{display:none}
   </div>
 </div>
 
+
+<!-- ================= YALDA: پنجرهٔ فال حافظ (موقت) ================= -->
+<div id="yaldaModal" class="modal" onclick="closeModalOnBG(event,'yaldaModal')">
+  <div class="sheet ysheet">
+    <button class="y-close" onclick="closeModal('yaldaModal')" aria-label="بستن">✕</button>
+    <div class="sheet-body y-body">
+
+      <div id="yIntro">
+        <div class="y-badge">🍉 ویژه شب یلدا</div><br>
+        <div class="y-ico">✨📖🍉</div>
+        <div class="y-title">فال حافظِ کاسبی و برکت</div>
+        <p class="y-sub">به مناسبت شب یلدا، فالت رو بگیر!<br>چشم‌هات رو ببند، نیت کن و ببین لسان‌الغیب برای رونق کسب‌وکارت چه پیامی داره.</p>
+        <button class="y-btn y-gold" data-autofocus onclick="yaldaFal()">🔮 نیت کردم، فالم را بگیر</button>
+        <button class="y-btn y-ghost" onclick="closeModal('yaldaModal')">ورود به لیست قیمت</button>
+      </div>
+
+      <div id="yResult" class="y-hide">
+        <div class="y-card">
+          <div class="y-fhead">✦ <span id="yFortuneTitle">پیام حافظ به شما</span> ✦</div>
+          <div class="y-poem" id="yPoem"></div>
+          <div class="y-ititle">🌿 تفسیر یلداییِ فال شما:</div>
+          <div class="y-itext" id="yText"></div>
+          <button class="y-btn y-green" onclick="closeModal('yaldaModal')">🛒 ورود به لیست قیمت</button>
+          <button class="y-btn y-ghost" onclick="yaldaFal()">🔄 گرفتن یک فال دیگر</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
 
 <script>
 /* ============================================================
@@ -2394,6 +2545,113 @@ function startVoice(){
   try{ recog.start(); }
   catch(e){ listening = false; mic.classList.remove('listening'); showVoiceMsg('شروع ورودی صوتی ممکن نشد', true, 5000); }
 }
+</script>
+<script>
+/* ============================================================
+   YALDA-JS-START  (موقت) — فال حافظ یلدایی
+   ============================================================ */
+var YALDA_FORTUNES = [
+            {
+                title: "بشارت شفافیت و نقدفروشی",
+                poem: "نقدها را بود آیا که عیاری گیرند<br>تا همه صومعه‌داران پی کاری گیرند",
+                interpretation: "ای صاحب فال! حافظ در این شب یلدا به تو بشارت می‌دهد که دوره کاغذبازی و دغدغه به سر آمده و زمانِ «نقدفروشی و شفافیت» است! در بازار امروز، کسی که نقد معامله می‌کند خیالش راحت است و کاسبی‌اش همیشه برقرار و پررونق می‌ماند. خرید نقدی یعنی خیالی آسوده و برکتِ دوچندان!"
+            },
+            {
+                title: "فالِ اختصاصیِ اهل تحریر!",
+                poem: "آنچه در مدت هجر تو کشیدم هیهات<br>در یکی نامه محال است که تحریر شود",
+                interpretation: "به به! ببین حافظ اسمِ کارِ ما (تحریر) را هم در فالت آورده! این نشان می‌دهد در فصل جدید، فروش لوازم‌التحریرِ تو حسابی سکه می‌شود. رازش هم این است: آن‌قدر که خریدِ نقدی، قیمتِ مناسب و جنسِ جورِ ما برایت سود دارد، در هیچ دفتر و نامه‌ای نمی‌گنجد!"
+            },
+            {
+                title: "وقتِ درو کردن سودِ بیشتر",
+                poem: "مزرع سبز فلک دیدم و داس مه نو<br>یادم از کشته خویش آمد و هنگام درو",
+                interpretation: "فال تو بوی برداشتِ سود می‌دهد! هرچه در مغازه‌ات هوشمندانه و با قیمتِ کف (نقدی و ارزان‌تر) خرید کنی، موقع فروش و فصل درو، سودش چند برابر به جیبت برمی‌گردد. همین حالا فرصت خرید نقدی با بهترین قیمت را غنیمت بشمار که وقتِ درو نزدیک است!"
+            },
+            {
+                title: "رازِ برکت و بی‌دردسری",
+                poem: "نقد صوفی نه همه صافی بی‌غش باشد<br>ای بسا خرقه که مستوجب آتش باشد",
+                interpretation: "در بازار، هر قیمتی که در ظاهر وسوسه‌کننده باشد لزوماً به نفع تو نیست؛ خیلی وقت‌ها پشتِ خرید چکی و نسیه، قیمت‌های بالاتر خوابیده! حسابِ نقد و صاف، مثل طلای بی‌غش است؛ هم جنس را ارزان‌تر می‌خری و هم در آخر سال دقیقاً می‌دانی چقدر سود کرده‌ای."
+            },
+            {
+                title: "خوش‌خیالی و آرامشِ شب یلدا",
+                poem: "حافظا می خور و رندی کن و خوش باش ولی<br>دام تزویر مکن چون دگران قرآن را",
+                interpretation: "حافظ به تو توصیه می‌کند: خوش باش و بی‌پروا کاسبی کن! کاسبی که بدهی و استرس سررسید چک نداشته باشد، شب یلدا را با خیال تخت و لبخند سر می‌کند. با خرید نقدی، نه تنها جنس را به قیمت واقعی می‌خری، بلکه آرامشِ شب‌هایت را هم تضمین می‌کنی!"
+            },
+            {
+                title: "حسابِ صاف، سودِ خالص",
+                poem: "عیب رندان مکن ای زاهد پاکیزه‌سرشت<br>که گناه دگران بر تو نخواهند نوشت",
+                interpretation: "در دنیای کسب‌وکار، حساب و کتابِ به‌روز از همه چیز مهم‌تر است. هر کسی حساب خودش را نقد نگه دارد، برکتِ معامله‌اش دوچندان می‌شود. در این شب یلدا نیت کن که با خرید نقدی و هوشمندانه، سالی پر از سودِ خالص و آرامش برای مغازه‌ات بسازی!"
+            },
+            {
+                title: "فرصت را نقدِ امروز دریاب!",
+                poem: "صلاح کار کجا و من خراب کجا<br>ببین تفاوت ره کز کجاست تا به کجا",
+                interpretation: "تفاوتِ راهِ سود و ضرر دقیقاً همین‌جاست! امروز که بازار نوسان دارد، اگر خریدت را نقدی و با قیمتِ امروز ببندی، یک سر و گردن از رقبایت جلوتر هستی. معامله‌ی نقدی یعنی تسلط کامل روی سرمایه و خریدِ ارزان‌تر!"
+            },
+            {
+                title: "بشارت رونق و مشتریِ خوش‌حساب",
+                poem: "یوسف گمگشته بازآید به کنعان غم مخور<br>کلبه احزان شود روزی گلستان غم مخور",
+                interpretation: "اصلاً غمِ بازار و فروش را نخور! به زودی روزگارِ کاسبی‌ات گلستان می‌شود؛ فقط یک شرط دارد: سبک‌بال حرکت کن! سرمایه‌ات را درگیر بدهی و حساب‌های طولانی نکن تا همیشه نقدینگیِ آماده برای شکارِ جنس‌های ارزان و پرفروش داشته باشی."
+            },
+            {
+                title: "هوشیاری در خریدِ عمده",
+                poem: "غلام نرگس مست تو تاجدارانند<br>خراب باده لعل تو هوشیارانند",
+                interpretation: "هوشیارانِ بازار خوب می‌دانند که خریدنِ جنس به قیمت واقعی و نقدی، مثل یک معامله‌ی برد-برد است. هم ما می‌توانیم با کمترین حاشیه سود جنس را دستت برسانیم، هم تو در فروشگاهت با قیمتِ رقابتی می‌فروشی و مشتری‌هایت چند برابر می‌شوند!"
+            },
+            {
+                title: "بهترین سرمایه، جیبِ پر از نقد است",
+                poem: "دلا معاش چنان کن که گر بلغزد پای<br>فرشته‌ات به دو دست دعا نگه دارد",
+                interpretation: "معاش و کاسبی را باید جوری چید که اگر بازار تکان خورد، پایه کسب‌وکارت محکم بماند! فروش و خرید نقدی، دقیقاً همان تکیه‌گاه امنی است که خیالت را از هر نوسانی راحت می‌کند و دعای خیر و برکت را همراه مغازه‌ات می‌کند."
+            },
+            {
+                title: "دوری از قرض و نسیه، نزدیکی به برکت",
+                poem: "بیا که قصر امل سخت سست‌بنیاد است<br>بیار باده که بنیاد عمر بر باد است",
+                interpretation: "قول و وعده‌ی فردا و حساب‌های نسیه مثل یک قصرِ سست‌اند؛ اما پول نقد و جنسِ توی مغازه، مثل سنگِ محکم است! در این یلدا به خودت قول بده که با خریدِ نقد و ارزان، پایه‌های سودآوریِ مغازه‌ات را محکم‌تر از همیشه بسازی."
+            },
+            {
+                title: "شادی و گشایش در معاملات",
+                poem: "مژده ای دل که مسیحا نفسی می‌آید<br>که ز انفاس خوشش بوی کسی می‌آید",
+                interpretation: "مژده باد که خبرهای خوشی برای فروشِ آخر سالت در راه است! با تغییر روش خرید و رفتن به سمت معاملات نقدی و قیمت‌کف، نفس تازه‌ای در کاسبی‌ات دمیده می‌شود. همین حالا سفارش‌هایت را با قیمت نقدی ببند و منتظر فروش فوق‌العاده باش!"
+            }
+        ];
+var yaldaLast = -1;
+
+function yaldaFal(){
+  var i;
+  do { i = Math.floor(Math.random() * YALDA_FORTUNES.length); }
+  while(i === yaldaLast && YALDA_FORTUNES.length > 1);
+  yaldaLast = i;
+  var f = YALDA_FORTUNES[i];
+  document.getElementById('yFortuneTitle').textContent = f.title;
+  document.getElementById('yPoem').innerHTML = f.poem;
+  document.getElementById('yText').textContent = f.interpretation;
+  document.getElementById('yIntro').classList.add('y-hide');
+  var r = document.getElementById('yResult');
+  r.classList.remove('y-hide');
+  var c = r.firstElementChild;                      // ریست انیمیشن کارت
+  c.style.animation = 'none'; void c.offsetHeight; c.style.animation = '';
+  var body = r.closest('.sheet-body'); if(body) body.scrollTop = 0;
+  try{ haptic('light'); }catch(e){}
+}
+
+function yaldaOpen(){
+  document.getElementById('yResult').classList.add('y-hide');
+  document.getElementById('yIntro').classList.remove('y-hide');
+  openModal('yaldaModal');
+}
+
+/* نمایش خودکار هنگام ورود (یک‌بار در هر بار باز کردن برنامه؛ در نسخهٔ فروشنده نمایش داده نمی‌شود) */
+(function(){
+  function autoShow(){
+    if(typeof CASHIER !== 'undefined' && CASHIER) return;
+    var seen = false;
+    try{ seen = sessionStorage.getItem('yaldaSeen') === '1'; }catch(e){}
+    if(seen) return;
+    try{ sessionStorage.setItem('yaldaSeen','1'); }catch(e){}
+    yaldaOpen();
+  }
+  if(document.readyState === 'complete') setTimeout(autoShow, 300);
+  else window.addEventListener('load', function(){ setTimeout(autoShow, 300); });
+})();
+/* YALDA-JS-END */
 </script>
 </body>
 </html>
