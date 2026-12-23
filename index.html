@@ -2401,8 +2401,24 @@ function startVoice(){
 (function(){
   var c = document.getElementById('snow'), x = c.getContext && c.getContext('2d');
   if(!x || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)){ c.remove(); return; }
-  var COUNT = 30;          // تعداد دانه‌ها (کم یا زیاد کنید)
+  var COUNT = 50;          // تعداد دانه‌ها (کم یا زیاد کنید)
   var W, H, flakes = [], last = 0;
+  /* شکل دانهٔ برف شش‌پر؛ یک بار کشیده می‌شود و بعد فقط کپی می‌شود تا سبک بماند */
+  function sprite(color){
+    var s = document.createElement('canvas'); s.width = s.height = 64;
+    var g = s.getContext('2d');
+    g.translate(32, 32); g.strokeStyle = color; g.lineWidth = 4; g.lineCap = 'round';
+    for(var i=0;i<6;i++){
+      g.beginPath();
+      g.moveTo(0,0); g.lineTo(0,-29);
+      g.moveTo(0,-13); g.lineTo(-8,-21); g.moveTo(0,-13); g.lineTo(8,-21);
+      g.moveTo(0,-22); g.lineTo(-5,-27); g.moveTo(0,-22); g.lineTo(5,-27);
+      g.stroke();
+      g.rotate(Math.PI/3);
+    }
+    return s;
+  }
+  var lightFlake = sprite('rgba(110,155,200,.6)'), darkFlake = sprite('rgba(255,255,255,.65)');
   function resize(){
     var r = window.devicePixelRatio || 1;
     W = c.clientWidth; H = c.clientHeight;
@@ -2410,19 +2426,22 @@ function startVoice(){
     x.setTransform(r, 0, 0, r, 0, 0);
   }
   function flake(y){
-    return { x: Math.random()*W, y: y, r: 1 + Math.random()*2,
+    return { x: Math.random()*W, y: y, r: 3 + Math.random()*2.5, a: Math.random()*6.28, s: Math.random() - .5,
              v: 15 + Math.random()*25, p: Math.random()*6.28 };
   }
   function draw(t){
     var dt = Math.min((t - last)/1000, 0.05); last = t;
     var dark = document.documentElement.getAttribute('data-theme') === 'dark';
     x.clearRect(0, 0, W, H);
-    x.fillStyle = dark ? 'rgba(255,255,255,.55)' : 'rgba(120,160,200,.45)';
+    var img = dark ? darkFlake : lightFlake;
     for(var i=0;i<flakes.length;i++){
       var f = flakes[i];
       f.y += f.v*dt; f.p += dt; f.x += Math.sin(f.p)*10*dt;
-      if(f.y > H + 5) f = flakes[i] = flake(-5);
-      x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.29); x.fill();
+      if(f.y > H + 10) f = flakes[i] = flake(-10);
+      f.a += f.s*dt;
+      x.save(); x.translate(f.x, f.y); x.rotate(f.a);
+      x.drawImage(img, -f.r, -f.r, f.r*2, f.r*2);
+      x.restore();
     }
     requestAnimationFrame(draw);
   }
