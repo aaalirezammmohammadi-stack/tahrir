@@ -931,7 +931,7 @@ function initSliders(){
   ])));
 
   var categoriesList = [].concat(Array.from(new Set([
-    "پست ایت","مداد مشکی","مداد قرمز","دفتر منگنه","مداد رنگی","چسب 5 سانت","چسب نواری 36",
+    "سررسید","تقویم","پست ایت","مداد مشکی","مداد قرمز","دفتر منگنه","مداد رنگی","چسب 5 سانت","چسب نواری 36",
     "خودکار","پانچ","تراش","جامدادی","پوشه دکمه دار","قمقمه","کلاسور","دفتر","دفترچه","غلط گیر",
     "لاک نواری","یدک کلاسور","ماشین حساب","باطری","دوخت","سوزن","کیف فایل","کلربوک","کاور",
     "ماژیک هایلایتر","ماژیک وایت برد","ماژیک معمولی","خمیر","ساک دستی","گواش","آبرنگ","رنگ انگشتی",
@@ -2395,5 +2395,43 @@ function startVoice(){
   catch(e){ listening = false; mic.classList.remove('listening'); showVoiceMsg('شروع ورودی صوتی ممکن نشد', true, 5000); }
 }
 </script>
+<!-- ❄️ شروع افکت برف (برای حذف، تا «پایان افکت برف» را پاک کنید) -->
+<canvas id="snow" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483647"></canvas>
+<script>
+(function(){
+  var c = document.getElementById('snow'), x = c.getContext && c.getContext('2d');
+  if(!x || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)){ c.remove(); return; }
+  var COUNT = 30;          // تعداد دانه‌ها (کم یا زیاد کنید)
+  var W, H, flakes = [], last = 0;
+  function resize(){
+    var r = window.devicePixelRatio || 1;
+    W = c.clientWidth; H = c.clientHeight;
+    c.width = W * r; c.height = H * r;
+    x.setTransform(r, 0, 0, r, 0, 0);
+  }
+  function flake(y){
+    return { x: Math.random()*W, y: y, r: 1 + Math.random()*2,
+             v: 15 + Math.random()*25, p: Math.random()*6.28 };
+  }
+  function draw(t){
+    var dt = Math.min((t - last)/1000, 0.05); last = t;
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    x.clearRect(0, 0, W, H);
+    x.fillStyle = dark ? 'rgba(255,255,255,.55)' : 'rgba(120,160,200,.45)';
+    for(var i=0;i<flakes.length;i++){
+      var f = flakes[i];
+      f.y += f.v*dt; f.p += dt; f.x += Math.sin(f.p)*10*dt;
+      if(f.y > H + 5) f = flakes[i] = flake(-5);
+      x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.29); x.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  for(var i=0;i<COUNT;i++) flakes.push(flake(Math.random()*H));
+  requestAnimationFrame(draw);
+})();
+</script>
+<!-- ❄️ پایان افکت برف -->
 </body>
 </html>
